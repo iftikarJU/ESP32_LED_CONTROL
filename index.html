@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32 LED Controller</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>ESP32 LED Control</h1>
+
+  <!-- LED1 controls -->
+  <div>
+    <h3>To control the RED LED</h3>
+    <button onclick="controlLED('led1','on')">LED1 ON</button>
+    <button onclick="controlLED('led1','off')">LED1 OFF</button>
+
+  </div>
+
+  <!-- LED2 controls -->
+  <div>
+    <h3>To control the GREEN LED</h3>
+    <button onclick="controlLED('led2','on')">LED2 ON</button>
+    <button onclick="controlLED('led2','off')">LED2 OFF</button>
+    
+  </div>
+
+  <p id="status">Status: Waiting...</p>
+
+  <script>
+    const ESP32_IP = '192.168.29.228'; // Replace with your ESP32 IP
+
+    function controlLED(led, action) {
+      fetch(`http://${ESP32_IP}/${led}/${action}`)
+        .then(response => response.text())
+        .then(data => {
+          document.getElementById('status').innerText = `Status: ${data}`;
+
+          // Update LED state display
+          const ledStatus = document.getElementById(`${led}-status`);
+          if(action === 'on') {
+            ledStatus.innerText = `${led.toUpperCase()} is ON`;
+            ledStatus.classList.remove('led-off');
+            ledStatus.classList.add('led-on');
+          } else {
+            ledStatus.innerText = `${led.toUpperCase()} is OFF`;
+            ledStatus.classList.remove('led-on');
+            ledStatus.classList.add('led-off');
+          }
+        })
+        .catch(err => {
+          document.getElementById('status').innerText = `Error: ${err}`;
+        });
+    }
+
+    // Initialize: LED1 ON, LED2 OFF (matches your requirement)
+    window.onload = () => {
+      document.getElementById('led1-status').classList.add('led-on');
+      document.getElementById('led2-status').classList.add('led-off');
+    }
+  </script>
+</body>
+</html>
